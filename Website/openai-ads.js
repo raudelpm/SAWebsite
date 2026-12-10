@@ -9,7 +9,8 @@
  * sends the event after init. The AI assistant calls
  * saOaiMeasureLeadCreated() when the server reports leadSubmitted.
  * The event payload is type only — no name, email, phone, or address.
- * Tracking errors are swallowed so forms and chat keep working.
+ * A tel: click sends callsfromwebiste once, with no phone number.
+ * Tracking errors are swallowed so forms, chat, and calls keep working.
  */
 (function (w, d, s, u) {
   if (w.__SA_OAIQ_BOOTED) return;
@@ -63,4 +64,51 @@
       measureLeadCreated();
     }
   } catch (err) {}
+
+  // One document listener, capture phase, so it sees tel: links in the
+  // header, footer, mobile menu, Call Now buttons, service pages, and
+  // any link inserted later. It does not preventDefault or stopPropagation.
+  var seenCallClicks = typeof WeakSet === "function" ? new WeakSet() : null;
+
+  function measureCallFromWebsite() {
+    try {
+      if (typeof w.oaiq !== "function") return;
+      w.oaiq(
+        "measure",
+        "custom",
+        { type: "custom" },
+        { custom_event_name: "callsfromwebiste" }
+      );
+    } catch (err) {
+      if (w.console && typeof w.console.warn === "function") {
+        w.console.warn("[openai-ads] callsfromwebiste skipped", err);
+      }
+    }
+  }
+
+  function telAnchorFromClick(ev) {
+    var node = ev && ev.target;
+    if (!node) return null;
+    if (node.nodeType !== 1) node = node.parentElement;
+    if (!node || typeof node.closest !== "function") return null;
+    var link = node.closest("a[href]");
+    if (!link) return null;
+    var href = link.getAttribute("href") || "";
+    if (!/^tel:/i.test(href)) return null;
+    return link;
+  }
+
+  d.addEventListener(
+    "click",
+    function (ev) {
+      if (!ev || (ev.button && ev.button !== 0)) return;
+      if (!telAnchorFromClick(ev)) return;
+      if (seenCallClicks) {
+        if (seenCallClicks.has(ev)) return;
+        seenCallClicks.add(ev);
+      }
+      measureCallFromWebsite();
+    },
+    true
+  );
 })(window, document, "script", "https://bzrcdn.openai.com/sdk/oaiq.min.js");
