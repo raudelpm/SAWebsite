@@ -577,7 +577,15 @@
         appendBubble("error", reply || FALLBACK);
       } else {
         if (data.leadSubmitted === true) {
+          var oaiFirstLead = state.leadSubmitted !== true;
           state.leadSubmitted = true;
+          if (oaiFirstLead) {
+            try {
+              if (typeof window.saOaiMeasureLeadCreated === "function") {
+                window.saOaiMeasureLeadCreated();
+              }
+            } catch (oaiErr) {}
+          }
         }
         var links = sanitizeLinks(data.links);
         var assistantEntry = { role: "assistant", content: reply };

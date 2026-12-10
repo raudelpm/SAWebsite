@@ -225,7 +225,7 @@
 
     if (!document.querySelector('script[data-sa-ai-chat]')) {
       var script = document.createElement('script');
-      script.src = '/ai-chat.js?v=ai-chat-17';
+      script.src = '/ai-chat.js?v=ai-chat-18';
       script.defer = true;
       script.setAttribute('data-sa-ai-chat', '1');
       (document.body || document.head).appendChild(script);

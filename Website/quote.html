@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- OpenAI Ads pixel -->
+    <script src="/openai-ads.js?v=oai-1"></script>
     <!-- Meta Pixel Code -->
     <script>
     !function(f,b,e,v,n,t,s)
@@ -570,6 +572,14 @@
                     if (typeof gtag === 'function') {
                         gtag('event', 'conversion', { 'send_to': 'AW-17482456160', 'event_label': 'Quote Form Submitted' });
                     }
+                    // OpenAI Ads: arm only after the API confirms the request.
+                    // Honeypot and test submissions are not customer leads.
+                    // The event itself is sent once on the next page, after the pixel inits.
+                    try {
+                        if (!payload.website && json.test !== true && typeof window.saOaiArmLeadCreated === 'function') {
+                            window.saOaiArmLeadCreated();
+                        }
+                    } catch (oaiErr) {}
                     try {
                         sessionStorage.removeItem(QUOTE_STORAGE_KEY);
                     } catch (e3) {}
@@ -639,7 +649,7 @@
       }
     </script>
     <script src="random-photos.js" defer></script>
-    <script src="nav-menu.js" defer></script>
+    <script src="nav-menu.js?v=oai-1" defer></script>
     <script src="call-tracking.js" defer></script>
     <!-- Load analytics after page (and form) so form gets full bandwidth -->
     <script>
